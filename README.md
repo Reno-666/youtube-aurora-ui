@@ -21,7 +21,8 @@ Giao diện mô phỏng **YouTube Dark Mode phiên bản tiếng Việt** mang p
 
 ## Tải file Android APK
 
-Tải bản cài đặt mới nhất tại mục **[GitHub Releases](../../releases/latest)** (`YouTube-Aurora-v1.0.0.apk`).
+- **Tải trực tiếp (GitHub Releases)**: [YouTube-Aurora-v1.0.0.apk (Release v1.0.0)](https://github.com/Reno-666/youtube-aurora-ui/releases/tag/v1.0.0)
+- **Tải trực tiếp từ repository**: [releases/YouTube-Aurora-v1.0.0.apk](https://github.com/Reno-666/youtube-aurora-ui/raw/main/releases/YouTube-Aurora-v1.0.0.apk) (5.0 MB, đã zipalign & ký số, hỗ trợ Android 6.0+)
 
 ## Cài đặt & Phát triển cục bộ
 

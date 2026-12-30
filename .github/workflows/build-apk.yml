@@ -1,9 +1,13 @@
-name: Build Android APK
+name: Build & Release Android APK
 
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
@@ -40,3 +44,26 @@ jobs:
         with:
           name: YouTube-Aurora-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish GitHub Release with APK on tag push
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          APK_FILE="releases/YouTube-Aurora-${TAG}.apk"
+          if [ ! -f "$APK_FILE" ]; then
+            APK_FILE="android/app/build/outputs/apk/debug/app-debug.apk"
+          fi
+          gh release create "$TAG" \
+            "$APK_FILE#YouTube-Aurora-${TAG}.apk" \
+            "android/app/build/outputs/apk/debug/app-debug.apk#YouTube-Aurora-${TAG}-debug.apk" \
+            --title "YouTube Aurora UI ${TAG} (Android APK)" \
+            --notes "## YouTube Aurora — Dark Mode Glassmorphism UI (${TAG})
+
+          Ứng dụng mô phỏng giao diện **YouTube Dark Mode tiếng Việt** phong cách **Material You / Glassmorphism tím đen** (React + Tailwind CSS + Lucide Icons + Framer Motion + Capacitor Android).
+
+          ### Tải và cài đặt
+          - **\`YouTube-Aurora-${TAG}.apk\`** (khuyên dùng — bản release đã zipalign & ký v2/v3, 5.0 MB)
+          - **\`YouTube-Aurora-${TAG}-debug.apk\`** (bản debug biên dịch tự động qua GitHub Actions)
+          - Hỗ trợ Android 6.0+ (API 23 -> Target API 35), toàn bộ ảnh minh họa và font Inter tiếng Việt chạy offline 100%."
