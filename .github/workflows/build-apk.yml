@@ -1,4 +1,4 @@
-name: Build & Release Android APK
+name: Build & Release Native Android APK
 
 on:
   push:
@@ -10,16 +10,11 @@ permissions:
   contents: write
 
 jobs:
-  build-apk:
+  build-native-apk:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
 
       - name: Setup Java 21
         uses: actions/setup-java@v4
@@ -27,43 +22,47 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Install dependencies and build web app
-        run: |
-          npm install
-          npm run build
-          npx cap sync android
-
-      - name: Build Debug APK
-        working-directory: android
+      - name: Run Unit Tests & Build Native Debug APK
+        working-directory: android-native
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew testDebugUnitTest assembleDebug --no-daemon
 
-      - name: Upload APK artifact
+      - name: Upload Native APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: YouTube-Aurora-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: YouTube-Aurora-Native-APK
+          path: android-native/app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Publish GitHub Release with APK on tag push
+      - name: Publish GitHub Release with Native APKs on tag push
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          APK_FILE="releases/YouTube-Aurora-${TAG}.apk"
-          if [ ! -f "$APK_FILE" ]; then
-            APK_FILE="android/app/build/outputs/apk/debug/app-debug.apk"
+          SIGNED_APK="releases/YouTube-Aurora-Native-${TAG}.apk"
+          DEBUG_APK="android-native/app/build/outputs/apk/debug/app-debug.apk"
+          if [ -f "$SIGNED_APK" ]; then
+            gh release create "$TAG" \
+              "${SIGNED_APK}#YouTube-Aurora-Native-${TAG}.apk" \
+              "${DEBUG_APK}#YouTube-Aurora-Native-${TAG}-debug.apk" \
+              --title "YouTube Aurora Native ${TAG} (Kotlin + Compose + Media3 + Đăng nhập Google)" \
+              --notes "## YouTube Aurora Native ${TAG} — Android App xem YouTube thật + Đăng nhập đầy đủ
+
+            Ứng dụng Android **100% Kotlin + Jetpack Compose + Media3 ExoPlayer + Official YouTube IFrame Player + Room DB + Android Keystore** khoác giao diện **Aurora Dark Glass tím đen**.
+
+            ### Tải và cài đặt
+            - **\`YouTube-Aurora-Native-${TAG}.apk\`** *(Khuyên dùng — bản Release tối ưu R8, đã zipalign & ký v2/v3)*
+            - **\`YouTube-Aurora-Native-${TAG}-debug.apk\`** *(Bản Debug biên dịch tự động qua GitHub Actions)*
+            - Hỗ trợ Android 8.0+ (API 26 -> Target API 35).
+
+            ### Tính năng chính
+            - **Xem video YouTube thật ngay lập tức**: Tìm kiếm trực tiếp YouTube Việt Nam (gợi ý tự động, lọc Video/Shorts/Trực tiếp, dán link YouTube hoặc luồng HLS/MP4), trang chủ cập nhật thật theo danh mục (\`Tất cả\`, \`Trực tiếp\`, \`Âm nhạc\`, \`Trò chơi\`, \`Mới nhất\`, \`Anime\`, \`Việt Nam\`), Shorts dọc 9:16 vuốt lên xuống.
+            - **Trình phát Dual-Engine (YouTube IFrame + Media3 ExoPlayer)**: Hỗ trợ Mini-Player nổi phát liên tục, **Picture-in-Picture (PiP)** tự động khi bấm nút Home, **Phát nền & điều khiển màn hình khóa** (`MediaSessionService`), chỉnh tốc độ `0.5x`–`2.0x`, chạm đúp tua `±10s`, bình luận và danh sách video tiếp theo.
+            - **Đầy đủ mục Đăng nhập & Tài khoản như YouTube thường**: Hỗ trợ **Google OAuth 2.0 PKCE (Chrome Custom Tabs)** & **Android Credential Manager** (đồng bộ Kênh đăng ký YouTube thật) + **Đăng nhập nhanh Hồ sơ đa tài khoản** trên máy (Room DB riêng biệt cho từng tài khoản), **Chuyển đổi tài khoản**, **Bật/Tắt Chế độ ẩn danh**, **Lịch sử xem** (lưu mốc thời gian xem dở), **Video đã thích**, **Xem sau**, **Danh sách phát**, **Thời lượng đã xem**, và **Cài đặt mã hóa bằng Android Keystore (AES-256-GCM)**."
+          else
+            gh release create "$TAG" \
+              "${DEBUG_APK}#YouTube-Aurora-Native-${TAG}-debug.apk" \
+              --title "YouTube Aurora Native ${TAG}" \
+              --notes "Native Kotlin + Jetpack Compose build ${TAG}."
           fi
-          gh release create "$TAG" \
-            "$APK_FILE#YouTube-Aurora-${TAG}.apk" \
-            "android/app/build/outputs/apk/debug/app-debug.apk#YouTube-Aurora-${TAG}-debug.apk" \
-            --title "YouTube Aurora UI ${TAG} (Android APK)" \
-            --notes "## YouTube Aurora — Dark Mode Glassmorphism UI (${TAG})
-
-          Ứng dụng mô phỏng giao diện **YouTube Dark Mode tiếng Việt** phong cách **Material You / Glassmorphism tím đen** (React + Tailwind CSS + Lucide Icons + Framer Motion + Capacitor Android).
-
-          ### Tải và cài đặt
-          - **\`YouTube-Aurora-${TAG}.apk\`** (khuyên dùng — bản release đã zipalign & ký v2/v3, 5.0 MB)
-          - **\`YouTube-Aurora-${TAG}-debug.apk\`** (bản debug biên dịch tự động qua GitHub Actions)
-          - Hỗ trợ Android 6.0+ (API 23 -> Target API 35), toàn bộ ảnh minh họa và font Inter tiếng Việt chạy offline 100%."

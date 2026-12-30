@@ -8,5 +8,12 @@ android/.gradle/
 android/local.properties
 android/captures/
 android/.idea/
+android-native/app/build/
+android-native/build/
+android-native/.gradle/
+android-native/local.properties
+android-native/.idea/
 release-output/
 *.tsbuildinfo
+*.jks
+*.keystore
