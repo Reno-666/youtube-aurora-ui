@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">YouTube Aurora</string>
+    <string name="title_activity_main">YouTube Aurora</string>
+    <string name="package_name">com.reno666.youtubeaurora</string>
+    <string name="custom_url_scheme">com.reno666.youtubeaurora</string>
+</resources>

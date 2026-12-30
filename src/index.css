@@ -1,0 +1,180 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --in-oklab: ;
+  --in-oklch: ;
+  --scrollbar-thumb: rgba(168, 85, 247, 0.38);
+  --scrollbar-track: transparent;
+  --bg-deep: #090712;
+  --bg-mid: #120e24;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+    --in-oklch: in oklch;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-deep);
+  font-family: 'Inter', 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Aurora ambient background gradients with progressive oklab interpolation */
+.aurora-surface {
+  background-color: #090712;
+  background-image:
+    radial-gradient(ellipse 75% 42% at 88% 8%, rgba(124, 58, 237, 0.24), transparent 65%),
+    radial-gradient(ellipse 68% 44% at 4% 48%, rgba(139, 92, 246, 0.22), transparent 68%),
+    radial-gradient(ellipse 65% 42% at 82% 88%, rgba(91, 46, 145, 0.22), transparent 65%),
+    linear-gradient(180deg var(--in-oklab), #090712 0%, #0e0a1d 48%, #090613 100%);
+}
+
+.desktop-backdrop {
+  background-color: #05030b;
+  background-image:
+    radial-gradient(circle at 22% 20%, rgba(124, 58, 237, 0.18), transparent 45%),
+    radial-gradient(circle at 78% 80%, rgba(168, 85, 247, 0.14), transparent 45%),
+    linear-gradient(135deg var(--in-oklab), #05030a 0%, #0d081c 55%, #06040d 100%);
+}
+
+/* Active category chip vivid gradient */
+.chip-active-gradient {
+  background: linear-gradient(95deg var(--in-oklch), #6d4aff 0%, #8b5cf6 52%, #a855f7 100%);
+  box-shadow:
+    0 6px 20px -4px rgba(139, 92, 246, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Active Left Navigation Rail purple glass pill */
+.rail-active-pill {
+  background: linear-gradient(165deg var(--in-oklab), rgba(98, 54, 158, 0.92) 0%, rgba(62, 31, 107, 0.88) 100%);
+  box-shadow:
+    0 8px 22px -6px rgba(91, 46, 145, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(168, 85, 247, 0.2);
+}
+
+/* Frosted hero overlay */
+.hero-glass-overlay {
+  background: linear-gradient(
+    180deg var(--in-oklab),
+    rgba(24, 17, 42, 0.56) 0%,
+    rgba(19, 13, 35, 0.86) 36%,
+    rgba(16, 11, 30, 0.96) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Scrollbar utilities following Modern Web Guidance */
+.no-scrollbar {
+  scrollbar-width: none;
+  scrollbar-color: transparent transparent;
+}
+
+@supports not (scrollbar-color: auto) {
+  .no-scrollbar {
+    scrollbar-width: auto;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  .thin-scrollbar {
+    scrollbar-width: auto;
+  }
+  .thin-scrollbar::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  .thin-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+  .thin-scrollbar::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+/* Native <dialog> modal rules per Modern Web Guidance */
+dialog:modal {
+  overscroll-behavior: contain;
+  color: #ffffff;
+}
+
+dialog::backdrop {
+  background: rgba(5, 3, 12, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* High-contrast accessible focus ring */
+:where(button, a, input, [tabindex]):focus-visible {
+  outline: 2px solid #c084fc;
+  outline-offset: 2px;
+}
+
+/* Accessible visually hidden utility */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Equalizer bar animation for active playback */
+@keyframes eqBounce {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar-1 {
+  animation: eqBounce 0.75s ease-in-out infinite;
+}
+.eq-bar-2 {
+  animation: eqBounce 0.55s ease-in-out 0.18s infinite;
+}
+.eq-bar-3 {
+  animation: eqBounce 0.68s ease-in-out 0.34s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq-bar-1,
+  .eq-bar-2,
+  .eq-bar-3 {
+    animation: none;
+  }
+}
